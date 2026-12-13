@@ -21,6 +21,7 @@ for completion criteria and deferred work.
 | Telemetry detector | Processes 1 Hz speed, heading and GPS validity; counts braking, acceleration and cornering by severity, plus speeding seconds |
 | Deterministic demo | Six controlled scenarios, fixed expected results, Parquet traces and a JSON comparison summary |
 | Synthetic population pipeline | Generates drivers, vehicles, trip summaries, behavioural features, policy exposure and claims |
+| Streamlit dashboard | Fleet and driver views, daily trends, event rates and filtered CSV exports |
 | Frequency baseline | Poisson GLM using previous-month behaviour and insured exposure; latest-month evaluation against a constant-rate benchmark |
 | API | `POST /journeys/analyse` validates one small 1 Hz trace and returns detector counts; `/health` and interactive `/docs` included |
 | Docker | Image build, health/docs, valid and invalid journey requests, six-scenario detector agreement and container shutdown verified on 1 November 2026 |
@@ -109,6 +110,27 @@ records status only; the model scripts do not load it as training configuration.
 See [Results and limitations](docs/results.md) for the dated evidence, held-out
 benchmark comparison and calibration. On the default run, the Poisson model does
 not beat the constant-rate benchmark; the held-out month contains only one claim.
+
+## Streamlit dashboard
+
+After `make install`, run the dashboard from the project root.
+
+```bash
+make dashboard
+```
+
+Open [http://127.0.0.1:8501](http://127.0.0.1:8501) if your browser does not
+open automatically. Choose a month and driver to compare driving behaviour with
+the fleet for the same period. Export the driver breakdown or trip log as CSV.
+
+The dashboard reads `data/generated/trip_features.parquet` from the synthetic
+population pipeline. If the file is missing, it generates a temporary sample
+without overwriting saved data. Run `make pipeline` and refresh to use new data.
+
+The dashed line shows the fleet average, including the selected driver. Time
+shares are weighted by driving duration. Event rates are totals per 100 km.
+The dashboard describes synthetic trips. The separate 1 Hz detector demo and
+Poisson baseline are documented above.
 
 ## API and Docker
 

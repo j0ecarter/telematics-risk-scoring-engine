@@ -21,6 +21,10 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+dashboard = [
+    "streamlit>=1.52,<2",
+    "altair>=5.5,<7",
+]
 dev = [
     "httpx>=0.27,<1.0",
     "pytest>=8.3,<10.0",
