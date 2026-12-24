@@ -29,3 +29,19 @@ jobs:
 
       - name: Run all tests
         run: pytest
+
+      - name: Smoke test the API container
+        shell: bash
+        run: |
+          docker build -t apexrisk:ci .
+          docker run -d --name apexrisk-test -p 127.0.0.1:8000:8000 apexrisk:ci
+          trap 'docker logs apexrisk-test; docker rm -f apexrisk-test' EXIT
+
+          api=http://127.0.0.1:8000
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 2 --max-time 5 \
+            "$api/health" | jq -e '.status == "ok"'
+          curl -fsS --max-time 5 "$api/docs" -o /dev/null
+          curl -fsS --max-time 10 "$api/journeys/analyse" \
+            -H 'Content-Type: application/json' \
+            --data-binary @examples/journey_speeding.json \
+            | jq -e '.speeding_seconds == 10'
